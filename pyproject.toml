@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpt-hedge-fund"
+version = "0.1.0"
+description = "An LLM-assisted S&P 500 paper portfolio, measured against the same strategy without the LLM"
+requires-python = ">=3.11"
+dependencies = [
+  "pandas>=2.2", "numpy", "yfinance>=1.0", "requests", "beautifulsoup4", "lxml",
+  "feedparser", "google-genai>=1.0", "python-dotenv", "tzdata",
+]
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,87 @@
+{
+  "prices_through": "2026-12-28",
+  "decided_at": "2026-12-28T21:35:13-05:00",
+  "fill_after": "2026-12-28",
+  "scorer": "GeminiLLM",
+  "targets": {
+    "llm": {
+      "EOG": 0.110814,
+      "HPE": 0.050488,
+      "REGN": 0.108614,
+      "PSX": 0.106163,
+      "LMT": 0.114885,
+      "ACGL": 0.15,
+      "AMP": 0.149162,
+      "MU": 0.043432,
+      "APA": 0.083023,
+      "NEM": 0.083418
+    },
+    "baseline": {
+      "SNDK": 0.036719,
+      "CF": 0.116381,
+      "MU": 0.048557,
+      "MO": 0.15,
+      "APA": 0.094749,
+      "VLO": 0.10252,
+      "HST": 0.15,
+      "MPC": 0.102731,
+      "WDC": 0.048343,
+      "ALL": 0.15
+    }
+  },
+  "changes": {
+    "llm": [
+      "BUY EOG, target 11.1%",
+      "BUY HPE, target 5.0%",
+      "BUY REGN, target 10.9%",
+      "BUY PSX, target 10.6%",
+      "BUY LMT, target 11.5%",
+      "BUY ACGL, target 15.0%",
+      "BUY AMP, target 14.9%",
+      "BUY MU, target 4.3%",
+      "BUY APA, target 8.3%",
+      "BUY NEM, target 8.3%"
+    ],
+    "baseline": [
+      "BUY SNDK, target 3.7%",
+      "BUY CF, target 11.6%",
+      "BUY MU, target 4.9%",
+      "BUY MO, target 15.0%",
+      "BUY APA, target 9.5%",
+      "BUY VLO, target 10.3%",
+      "BUY HST, target 15.0%",
+      "BUY MPC, target 10.3%",
+      "BUY WDC, target 4.8%",
+      "BUY ALL, target 15.0%"
+    ]
+  },
+  "config": {
+    "llm": {
+      "writer_model": "gemini-3.8-flash",
+      "analyst_model": "gemini-3.5-flash-lite",
+      "samples_per_stock": 3,
+      "requests_per_minute": 12,
+      "max_requests_per_day": 450
+    },
+    "screen": {
+      "finalists": 100
+    },
+    "portfolio": {
+      "starting_cash": 100000,
+      "positions": 10,
+      "max_weight": 0.15,
+      "max_sector_weight": 0.3,
+      "max_per_sector": 3,
+      "sell_rank": 20,
+      "max_swaps": 3,
+      "min_trade": 0.01,
+      "cost_bps": 5
+    }
+  },
+  "versions": {
+    "python": "3.11.1",
+    "pandas": "3.1.2",
+    "yfinance": "1.9.0",
+    "google-genai": "3.12.0"
+  }
+}

@@ -1,0 +1,26 @@
+# Tests on every code change. Started by hand, it also checks that Yahoo and Gemini work from GitHub.
+name: Tests
+on:
+  push:
+    paths-ignore: ["runs/**", "state/**", "performance/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -q -r requirements.lock && pip install -q --no-deps -e .
+      - run: python -m pytest -q
+      - name: Live market data
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m hedgefund screen
+      - name: Gemini key
+        if: github.event_name == 'workflow_dispatch' && !cancelled()
+        run: python -m hedgefund check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

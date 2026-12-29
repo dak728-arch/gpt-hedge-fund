@@ -1,0 +1,21 @@
+# Fills waiting trades and records the day's closing values. Makes no decisions and needs no key.
+name: Daily tracking
+on:
+  schedule:
+    - cron: "23 22 * * 1-5"   # after the US close, summer and winter
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: portfolio
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -q -r requirements.lock && pip install -q --no-deps -e .
+      - run: python -m hedgefund track
+      - run: bash .github/save.sh "Daily tracking"

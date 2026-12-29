@@ -1,0 +1,26 @@
+# Picks the week's trades. Saturday, with Sunday as a backup that does nothing if Saturday worked.
+# Trades fill at the next market open.
+name: Weekly rebalance
+on:
+  schedule:
+    - cron: "17 14 * * 6"
+    - cron: "17 14 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: portfolio   # never run at the same time as tracking
+jobs:
+  rebalance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -q -r requirements.lock && pip install -q --no-deps -e .
+      - run: python -m hedgefund run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONUNBUFFERED: "1"
+      - run: bash .github/save.sh "Weekly rebalance"

@@ -1,0 +1,23 @@
+# Every setting that changes the fund's behaviour lives here.
+
+[llm]
+writer_model = "gemini-3.8-flash"        # macro report + weekly summary (about 2 calls a run)
+analyst_model = "gemini-3.5-flash-lite"  # stock scoring (about 330 calls a run)
+samples_per_stock = 3                    # score each stock this many times and average
+requests_per_minute = 12
+max_requests_per_day = 450               # our own ceiling, kept under the free limit
+sector_adjust = true                     # judge each stock against its sector's average LLM score
+
+[screen]
+finalists = 100                          # how many stocks the LLM gets to read about
+
+[portfolio]
+starting_cash = 100000
+positions = 10
+max_weight = 0.15                        # no stock above 15%
+max_sector_weight = 0.30                 # no sector above 30%
+max_per_sector = 3
+sell_rank = 20                           # keep a holding until it falls below this rank
+max_swaps = 3                            # most holdings replaced in one week
+min_trade = 0.01                         # skip resizing trades under 1% of the portfolio
+cost_bps = 5                             # assumed cost per trade, in hundredths of a percent
