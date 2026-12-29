@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini vs. a formula: a live stock-picking experiment</title>
+<meta name="description" content="Each week an AI and a simple formula pick S&amp;P 500 stocks with simulated money, under identical rules.">
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.1);
+ --llm:#257de0;--baseline:#f47230;--SPY:#00b894;--RSP:#f2a600;--up:#006c10;--down:#b3261e;--wash:#f2f6fc}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.1);
+ --llm:#338ced;--baseline:#e76624;--SPY:#00a888;--RSP:#d28e05;--up:#53c556;--down:#f28b82;--wash:#1d2530}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:48px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.01em;margin:52px 0 6px}
+h3{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:center}
+p{max-width:68ch;margin:0 0 12px}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,svg:focus-visible,.scroll:focus-visible{outline:2px solid var(--llm);outline-offset:2px;border-radius:4px}
+.sub{color:var(--ink2)} .small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:18px 20px}
+.banner{background:#fbb315;color:#0b0b0b;text-align:center;font-weight:600;padding:8px 16px}
+.verdict{margin:24px 0 16px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap}
+.verdict strong{font-size:20px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile .label{font-size:14px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.tile .value{font-size:28px;font-weight:600;letter-spacing:-.01em;margin-top:4px}
+.key{display:inline-block;width:16px;height:3px;border-radius:2px;flex:none}
+.up{color:var(--up)} .down{color:var(--down)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin-bottom:8px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.plot{position:relative} svg{display:block;width:100%;touch-action:pan-y} svg text{font-size:12px;fill:var(--ink2);font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--ring);box-shadow:0 4px 16px rgba(0,0,0,.14);border-radius:8px;padding:8px 12px;font-size:13px;white-space:nowrap;top:0}
+.tip div{display:flex;gap:8px;align-items:center} .tip b{font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;color:var(--ink2);text-align:left} th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--grid);vertical-align:top}
+tr:last-child td{border-bottom:0} .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0;padding-left:10px}
+td b{font-weight:600} td .sub{display:block;font-size:13px}
+details>summary{cursor:pointer} details.table{margin-top:14px;font-size:14px} details.table>summary{color:var(--ink2)}
+.stock{border-bottom:1px solid var(--grid)} .stock:last-child{border-bottom:0}
+.stock>summary{display:grid;grid-template-columns:1fr auto auto;gap:14px;padding:10px 0;list-style:none;align-items:center}
+.stock>summary::-webkit-details-marker{display:none}
+.stock>summary:hover{background:var(--wash)}
+.stock .who b::after{content:"+";color:var(--ink2);font-weight:400;margin-left:6px} .stock[open] .who b::after{content:"\2212"}
+.stock .who span{display:block;font-size:13px;color:var(--ink2)} .stock .num{font-variant-numeric:tabular-nums;font-size:14px;text-align:right;min-width:52px}
+.stock .body{padding:2px 0 14px;font-size:14px}
+.week{margin-bottom:12px} .week>summary{font-weight:600} .week[open]>summary{margin-bottom:14px}
+.moves{font-size:14px;margin:14px 0 0;padding:0;list-style:none}
+ol{padding-left:22px;max-width:68ch} li{margin-bottom:8px} .moves li{margin-bottom:4px}
+footer{padding-top:44px;padding-bottom:52px;color:var(--ink2);font-size:14px}
+@media (max-width:800px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:420px){.tile .value{font-size:22px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div id="banner"></div>
+<header>
+  <h1>Can an AI pick stocks better than a formula?</h1>
+  <p>Every week, Google's Gemini and a simple formula each choose 10 stocks from the S&amp;P 500. Both started with $100,000 of
+  <strong>simulated money</strong> and follow the same trading rules, so any gap between them comes from the picks.</p>
+  <p class="sub small" id="updated"></p>
+</header>
+<main>
+  <section aria-label="Results so far"><div class="card verdict" id="verdict"></div><div class="tiles" id="tiles"></div></section>
+  <h2>Growth since the start</h2>
+  <p class="sub">Compared with putting the same money into the S&amp;P 500 on the same morning.</p>
+  <div class="card" id="chart"></div>
+  <h2>What each portfolio holds</h2>
+  <p class="sub" id="holdnote"></p>
+  <div class="two" id="holdings"></div>
+  <h2>Weekly notes</h2>
+  <p class="sub">Written by Gemini to explain trades that fixed rules had already chosen.</p>
+  <div id="weeks"></div>
+  <h2>Trade log</h2>
+  <div class="card" id="trades"></div>
+  <h2>How it works</h2>
+  <ol>
+    <li><strong>Screen.</strong> A formula ranks the S&amp;P 500 on value, momentum and quality, comparing each company with its own sector. Its favourites become the formula portfolio.</li>
+    <li><strong>Score.</strong> Gemini reads the numbers and recent headlines for the top 100, and scores each one three times. After the first week, each score is compared with its sector's average, because Gemini favoured whole sectors.</li>
+    <li><strong>Build.</strong> Code, not the AI, sets the weights: <span id="rules"></span></li>
+    <li><strong>Trade.</strong> Orders fill at the first market open after the decision, with a trading cost, so nothing is bought at a price from the past.</li>
+  </ol>
+  <p>There is no backtest, because the AI may already know what happened in the past. Only results from after the start date count.</p>
+</main>
+<footer>
+  <p>A student project using simulated money. Not investment advice. Reports are AI-generated and may contain mistakes. Prices come from Yahoo Finance and can be wrong or late.</p>
+  <p><a id="repo">Code, data and every decision on GitHub</a></p>
+</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id), ORDER = ["llm", "baseline", "SPY", "RSP"];
+// All content goes in through textContent, never as HTML: headlines and AI text are untrusted.
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "class" ? n.className = v : k === "style" ? n.style.cssText = v : n.setAttribute(k, v);
+  n.append(...kids.filter(k => k !== null && k !== undefined)); return n;
+}
+const money = v => v.toLocaleString("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0});
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const signed = (v, d = 2) => { const r = +(v * 100).toFixed(d); return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(d) + "%"; };
+const tone = v => +(v * 100).toFixed(2) > 0 ? "up" : +(v * 100).toFixed(2) < 0 ? "down" : "";
+const day = (s, o = {month: "short", day: "numeric", year: "numeric"}) => new Date(s.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", {timeZone: "UTC", ...o});
+const key = s => el("i", {class: "key", style: `background:var(--${s})`});
+function prose(text) {
+  const box = el("div");
+  for (const block of text.split(/\n\s*\n/)) {
+    if (!block.trim()) continue;
+    const p = el("p");
+    block.trim().replace(/^#+\s*/gm, "").replace(/^[*-]\s+/gm, "\u2022 ").split(/\*\*(.+?)\*\*/).forEach((part, i) => {
+      part = part.replace(/(^|\W)[*_]([^*_\n]+)[*_](?=\W|$)/g, "$1$2");
+      p.append(i % 2 ? el("strong", {}, part) : part);
+    });
+    if (/^\*Written by/.test(block.trim())) p.className = "sub small";
+    p.style.whiteSpace = "pre-line"; box.append(p);
+  }
+  return box;
+}
+function table(heads, rows, label) {
+  return el("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": label}, el("table", {},
+    el("thead", {}, el("tr", {}, ...heads.map(([h, num]) => el("th", {scope: "col", class: num ? "n" : ""}, h)))),
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((c, i) => el("td", {class: heads[i][1] ? "n" : ""}, c)))))));
+}
+
+const perf = D.performance, latest = D.weeks[0];
+if (D.preview) $("banner").append(el("div", {class: "banner"}, "PREVIEW WITH MADE-UP NUMBERS. These are not results."));
+$("updated").textContent = `Prices through ${day(D.portfolios.llm.through)}` + (perf ? `. Trading since ${day(perf.since)}.` : ".");
+$("repo").href = D.repository;
+const R = D.rules.portfolio;
+$("rules").textContent = `${R.positions} stocks, at most ${pct(R.max_weight, 0)} in one stock and ${pct(R.max_sector_weight, 0)} in one sector, more money in steadier stocks, and up to ${R.max_swaps} replaced a week.`;
+
+// ---- headline ----
+(function () {
+  const v = $("verdict");
+  if (!perf) v.append(el("strong", {}, "Not started yet"), el("span", {class: "sub"}, "The first trades are waiting for the next market open."));
+  else {
+    const c = perf.comparisons.llm_vs_baseline, lead = Math.abs(c.return_gap * 100).toFixed(2);
+    const who = +lead === 0 ? "Gemini and the formula are level" : `${c.return_gap > 0 ? "Gemini" : "The formula"} is ahead by ${lead} points`;
+    const why = c.t_stat === null ? `Too early to tell whether that means anything: day ${perf.trading_days} of the ${D.enough_days} needed for a verdict.`
+      : c.verdict === "could easily be luck" ? `After ${perf.trading_days} trading days, a gap this size could easily be luck.`
+      : `After ${perf.trading_days} trading days, this is unlikely to be luck alone.`;
+    v.append(el("strong", {}, who), el("span", {class: "sub"}, why));
+  }
+  for (const s of ORDER) {
+    const p = perf ? perf.portfolios[s] : {value: D.starting_cash, total_return: 0};
+    $("tiles").append(el("div", {class: "card tile"}, el("div", {class: "label"}, key(s), D.labels[s]),
+      el("div", {class: "value"}, money(p.value)),
+      el("div", {class: "small " + (perf ? tone(p.total_return) : "sub")}, perf ? `${signed(p.total_return)} since the start` : "Waiting to start")));
+  }
+})();
+
+// ---- chart ----
+(function () {
+  const box = $("chart");
+  if (!D.daily) { box.append(el("p", {class: "sub", style: "margin:0"}, "The chart appears after the first day of trading.")); return; }
+  const dates = D.daily.dates, S = {};
+  for (const s of ORDER) S[s] = D.daily.series[s].map(v => v / D.daily.series[s][0] - 1);
+  const NS = "http://www.w3.org/2000/svg";
+  const sv = (t, a, text) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (text) n.textContent = text; return n; };
+  const plot = el("div", {class: "plot"}), tip = el("div", {class: "tip", hidden: "", role: "status"});
+  box.append(el("div", {class: "legend"}, ...ORDER.map(s => el("span", {}, key(s), D.labels[s]))), plot);
+  const H = 340, T = 12, B = 28, L = 52, last = dates.length - 1;
+  let at = null;
+  function draw() {
+    const W = Math.max(280, plot.clientWidth), all = ORDER.flatMap(s => S[s]);
+    let lo = Math.min(0, ...all), hi = Math.max(0, ...all); if (hi - lo < .01) { hi += .005; lo -= .005; }
+    const raw = (hi - lo) / 5, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(m => m * mag).find(m => m >= raw);
+    const y0 = Math.floor(lo / step + 1e-9), y1 = Math.ceil(hi / step - 1e-9);
+    const y = v => T + (H - T - B) * (1 - (v / step - y0) / (y1 - y0));
+    const ends = ORDER.map(s => y(S[s][last])).sort((a, b) => a - b), apart = ends.every((e, i) => !i || e - ends[i - 1] >= 16);
+    const Rm = apart && W > 520 ? 64 : 16, x = i => L + (W - L - Rm) * (i / last);
+    const svg = sv("svg", {viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img",
+      "aria-label": "Return since the start. " + ORDER.map(s => `${D.labels[s]} ${signed(S[s][last])}`).join(", ") + ". Use the arrow keys to read each day."});
+    const dp = step < .001 ? 2 : step < .01 ? 1 : 0;
+    for (let k = y0; k <= y1; k++) {
+      svg.append(sv("line", {x1: L, x2: W - Rm, y1: y(k * step), y2: y(k * step), stroke: k ? "var(--grid)" : "var(--axis)"}),
+        sv("text", {x: L - 8, y: y(k * step) + 4, "text-anchor": "end"}, k ? signed(k * step, dp) : "0%"));
+    }
+    const n = Math.min(last, Math.max(1, Math.floor((W - L - Rm) / 110)));
+    for (let k = 0; k <= n; k++) { const i = Math.round(k * last / n);
+      svg.append(sv("text", {x: x(i), y: H - 6, "text-anchor": k === 0 ? "start" : k === n ? "end" : "middle"}, day(dates[i], {month: "short", day: "numeric"}))); }
+    for (const s of [...ORDER].reverse()) {
+      svg.append(sv("path", {d: S[s].map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(""), fill: "none", stroke: `var(--${s})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}),
+        sv("circle", {cx: x(last), cy: y(S[s][last]), r: 4, fill: `var(--${s})`, stroke: "var(--surface)", "stroke-width": 2}));
+      if (Rm > 16) svg.append(sv("text", {x: x(last) + 9, y: y(S[s][last]) + 4}, signed(S[s][last], 1)));
+    }
+    const hair = sv("line", {y1: T, y2: H - B, stroke: "var(--ink2)", visibility: "hidden"}); svg.append(hair);
+    const show = i => {
+      at = Math.max(0, Math.min(last, i)); hair.setAttribute("x1", x(at)); hair.setAttribute("x2", x(at)); hair.setAttribute("visibility", "visible");
+      tip.hidden = false;
+      tip.replaceChildren(el("div", {class: "sub"}, day(dates[at])), ...ORDER.map(s => el("div", {}, key(s), el("b", {}, signed(S[s][at])), el("span", {class: "sub"}, D.labels[s]))));
+      const w = tip.offsetWidth; tip.style.left = Math.max(0, x(at) + 14 + w > W ? x(at) - w - 14 : x(at) + 14) + "px";
+    };
+    const hide = () => { at = null; tip.hidden = true; hair.setAttribute("visibility", "hidden"); };
+    const move = e => { const r = svg.getBoundingClientRect(); show(Math.round(((e.clientX - r.left) * W / r.width - L) / (W - L - Rm) * last)); };
+    svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move); svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+    svg.addEventListener("focus", () => { if (at === null && svg.matches(":focus-visible")) show(last); });
+    svg.addEventListener("keydown", e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); show((at ?? last) + d); } else if (e.key === "Escape") hide(); });
+    plot.replaceChildren(svg, tip); tip.hidden = true;
+  }
+  let width = 0; new ResizeObserver(() => { if (plot.clientWidth !== width) { width = plot.clientWidth; draw(); } }).observe(plot);
+  box.append(el("details", {class: "table"}, el("summary", {}, "Show the numbers as a table"),
+    table([["Date"], ...ORDER.map(s => [D.labels[s], 1])], dates.map((d, i) => [day(d), ...ORDER.map(s => signed(S[s][i]))]).reverse(), "Return since the start, by day")));
+})();
+
+// ---- holdings ----
+function info(ticker) { for (const w of D.weeks) if (w.stocks[ticker]) return w.stocks[ticker]; return {name: ticker, sector: ""}; }
+(function () {
+  const started = D.portfolios.llm.holdings.length > 0, waiting = D.portfolios.llm.planned.length > 0;
+  $("holdnote").textContent = !started ? "Chosen and waiting to be bought at the next market open. Select a stock to read Gemini's view of it."
+    : (waiting ? "New trades are waiting for the next market open. " : "") + "Select a stock to read Gemini's view of it.";
+  for (const s of ["llm", "baseline"]) {
+    const P = D.portfolios[s], rows = started ? P.holdings : P.planned, card = el("div", {class: "card"}, el("h3", {}, key(s), D.labels[s]));
+    for (const h of rows) {
+      const i = info(h.ticker);
+      card.append(el("details", {class: "stock"},
+        el("summary", {}, el("span", {class: "who"}, el("b", {}, i.name), el("span", {}, `${h.ticker} \u00b7 ${i.sector}`)),
+          el("span", {class: "num"}, pct(h.weight)), started ? el("span", {class: "num " + tone(h.gain)}, signed(h.gain, 1)) : null),
+        el("div", {class: "body"}, el("p", {class: "sub"}, (i.score != null ? `Gemini scored it ${i.scores.join(", ")} out of 100. ` : "Gemini did not score it. ") + (i.screen != null ? `Formula score: ${i.screen}.` : "")),
+          i.report ? el("p", {}, i.report) : null)));
+    }
+    card.append(el("p", {class: "sub small", style: "margin:12px 0 0"}, started ? `Share of portfolio, then gain since bought. Cash: ${money(P.cash)}.` : "Planned share of the portfolio."));
+    $("holdings").append(card);
+  }
+})();
+
+// ---- weekly notes ----
+D.weeks.forEach((w, n) => {
+  const bits = ["llm", "baseline"].map(s => {
+    const of = a => w.changes[s].filter(c => c.action === a).map(c => c.ticker).join(", ");
+    return el("li", {}, key(s), " ", `${D.labels[s]}: ` + ([of("buy") && `buys ${of("buy")}`, of("sell") && `sells ${of("sell")}`].filter(Boolean).join("; ") || "no changes") + ".");
+  });
+  $("weeks").append(el("details", {class: "card week", ...(n ? {} : {open: ""})}, el("summary", {}, `Decided ${day(w.decided_at)}`), prose(w.summary),
+    el("ul", {class: "moves"}, ...bits), el("details", {class: "table"}, el("summary", {}, "Read the economic briefing Gemini used"), prose(w.macro))));
+});
+if (!D.weeks.length) $("weeks").append(el("p", {class: "sub"}, "Nothing yet."));
+
+// ---- trades ----
+(function () {
+  const all = ["llm", "baseline"].flatMap(s => D.portfolios[s].trades.map(t => ({...t, s}))).sort((a, b) => b.date.localeCompare(a.date));
+  if (!all.length) { $("trades").append(el("p", {class: "sub", style: "margin:0"}, "No trades have filled yet.")); return; }
+  const rows = all.map(t => [day(t.date), D.labels[t.s], t.side === "BUY" ? "Buy" : "Sell", el("b", {}, t.ticker), t.shares.toFixed(2), "$" + t.price.toFixed(2), money(t.shares * t.price)]);
+  const heads = [["Date"], ["Portfolio"], ["Action"], ["Stock"], ["Shares", 1], ["Price", 1], ["Amount", 1]];
+  $("trades").append(table(heads, rows.slice(0, 20), "Recent trades"));
+  if (rows.length > 20) $("trades").append(el("details", {class: "table"}, el("summary", {}, `Show ${rows.length - 20} older trades`), table(heads, rows.slice(20), "Older trades")));
+})();
+</script>
+</body>
+</html>

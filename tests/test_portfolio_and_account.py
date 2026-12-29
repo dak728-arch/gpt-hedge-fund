@@ -134,3 +134,12 @@ def test_account_survives_saving(tmp_path):
 ])
 def test_an_open_that_already_happened_is_never_used(now, last_past_open):
     assert fill_after(now) == last_past_open
+
+
+def test_amount_paid_survives_splits_and_partial_sales():
+    a = Account(cash=0, shares={"A": 10}, paid={"A": 600}, synced="2026-12-18",
+                pending={"fill_after": "2026-12-18", "weights": {"A": 0.5}})
+    p = {"A": [50, 50, 60]}
+    a.roll_forward(market(p, p, splits={"A": [0, 2, 0]}), 0.01, 0)
+    # 20 shares after the split, half sold: half of the $600 is left, and what we hold is worth $600
+    assert a.shares["A"] == 10 and a.paid["A"] == 300 and a.marks["A"] == 60

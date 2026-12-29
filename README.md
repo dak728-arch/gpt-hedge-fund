@@ -1,5 +1,7 @@
 # GPT Hedge Fund
 
+**Live results: https://dak728-arch.github.io/gpt-hedge-fund/**
+
 A weekly S&P 500 **paper** portfolio (simulated money) that asks one question:
 **do an LLM's stock opinions add anything over a simple formula?**
 
@@ -41,6 +43,7 @@ key into it. `.env` is ignored by git; never share it.
 | `hedgefund check` | Tests your key and the model names |
 | `hedgefund run` | The real weekly run. Skips itself if one was done in the last 4 days |
 | `hedgefund track` | Updates performance through the latest close. No key needed, never makes decisions |
+| `hedgefund site` | Builds the website into `site/` |
 | `hedgefund summary` | Rewrites the latest summary if it failed. Never changes trades |
 
 All settings are in `config.toml`. If a run is interrupted, run it again and it continues where it stopped.
@@ -53,6 +56,7 @@ GitHub Actions runs everything for free, so no computer needs to stay on.
 |---|---|---|
 | Weekly rebalance | Saturday morning (Sunday if Saturday failed) | Picks trades, which fill at the next market open |
 | Daily tracking | Weekday evenings | Fills trades and records closing values |
+| Website | After either of those, and on code changes | Rebuilds the public page |
 | Tests | Every code change | Runs the tests |
 
 Results are committed to this repository, so its history shows when every decision was made. The Gemini key is stored as an
@@ -71,6 +75,7 @@ results, and avoid `hedgefund run` or `hedgefund track` on your own copy.
 | `src/hedgefund/account.py` | The simulated account: trades, costs, dividends, splits |
 | `src/hedgefund/pipeline.py` | One weekly run, in order |
 | `runs/<date>/` | Everything behind each decision |
+| `src/hedgefund/site.py`, `web/index.html` | The website |
 | `src/hedgefund/tracking.py` | Compares both portfolios with the market |
 | `performance/` | Daily values and results |
 | `state/` | The two accounts and the benchmarks |

@@ -10,15 +10,17 @@ from .config import load_config
 from .data import NEW_YORK
 from .llm import CachedLLM, DemoLLM, GeminiLLM
 from .pipeline import decided_recently, load_market, run, track, write_summary
+from .site import build_site
 from .tracking import describe
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="hedgefund", description="Weekly LLM-assisted paper portfolio")
-    parser.add_argument("command", choices=["check", "screen", "run", "summary", "track"],
+    parser.add_argument("command", choices=["check", "screen", "run", "summary", "track", "site"],
                         help="check: test the key and model names. screen: rank stocks, no LLM. run: the full weekly run. "
                              "summary: rewrite the latest run's summary, leaving its trades alone. "
-                             "track: update performance through the latest close; no key needed")
+                             "track: update performance through the latest close; no key needed. "
+                             "site: build the website into site/")
     parser.add_argument("--demo", action="store_true", help="use made-up scores, saved separately in demo/")
     parser.add_argument("--limit", type=int, help="score only this many stocks (demo only)")
     parser.add_argument("--force", action="store_true", help="run even if this week's trades are already decided")
@@ -40,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\nTop 25 by screen, prices as of {prices['Close'].index[-1].date()}\n")
         cols = ["name", "sector", "screen_score", "value_score", "momentum_score", "quality_score"]
         print(ranked[cols].head(25).round(1).to_string())
+        return 0
+
+    if args.command == "site":
+        base = root / "demo" if args.demo else root
+        print(f"Built {build_site(cfg, base, base / 'site')}")
         return 0
 
     if args.command == "track":

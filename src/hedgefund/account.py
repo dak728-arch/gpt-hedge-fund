@@ -25,6 +25,8 @@ class Account:
     pending: dict | None = None    # {"prices_through": date, "fill_after": date, "weights": {ticker: weight}}
     trades: list[dict] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)
+    paid: dict[str, float] = field(default_factory=dict)    # dollars paid for the shares we still hold, costs included
+    marks: dict[str, float] = field(default_factory=dict)   # latest closing price of each holding
 
     @classmethod
     def load(cls, path: Path, starting_cash: float) -> "Account":
@@ -63,9 +65,15 @@ class Account:
         def record(t, n, price):
             fee = abs(n) * price * cost
             self.cash -= n * price + fee
-            left = self.shares.get(t, 0.0) + n
+            had = self.shares.get(t, 0.0)
+            left = had + n
+            if n > 0:
+                self.paid[t] = self.paid.get(t, 0.0) + n * price + fee
+            elif had:
+                self.paid[t] = self.paid.get(t, 0.0) * left / had
             if weights.get(t, 0.0) == 0:
                 self.shares.pop(t, None)
+                self.paid.pop(t, None)
             else:
                 self.shares[t] = left
             self.trades.append({"date": day, "ticker": t, "side": "BUY" if n > 0 else "SELL",
@@ -105,6 +113,7 @@ class Account:
             self._record(day, closes)
         if not self.history:
             self._record(latest, closes)
+        self.marks = {t: round(float(closes.at[latest, t]), 4) for t in self.shares}
         self.synced = latest.date().isoformat()
 
     def _record(self, day: pd.Timestamp, closes: pd.DataFrame) -> None:
