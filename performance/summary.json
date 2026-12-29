@@ -1,0 +1,97 @@
+{
+  "through": "2026-12-29",
+  "since": "2026-12-29",
+  "trading_days": 1,
+  "portfolios": {
+    "llm": {
+      "label": "Gemini's picks",
+      "value": 100005.17,
+      "total_return": 5.169999999998787e-05,
+      "max_drawdown": 0.0,
+      "volatility": null,
+      "trades": 10,
+      "costs_paid": 49.98
+    },
+    "baseline": {
+      "label": "Formula's picks",
+      "value": 100649.16,
+      "total_return": 0.006491599999999931,
+      "max_drawdown": 0.0,
+      "volatility": null,
+      "trades": 10,
+      "costs_paid": 49.98
+    },
+    "SPY": {
+      "label": "S&P 500 (SPY)",
+      "value": 99760.34,
+      "total_return": -0.0023966197000184764,
+      "max_drawdown": -0.0023966197000184764,
+      "volatility": null
+    },
+    "RSP": {
+      "label": "S&P 500 equal-weight (RSP)",
+      "value": 99839.8,
+      "total_return": -0.0016019939656113369,
+      "max_drawdown": -0.0016019939656113369,
+      "volatility": null
+    }
+  },
+  "comparisons": {
+    "llm_vs_baseline": {
+      "return_gap": -0.006439899999999943,
+      "t_stat": null,
+      "verdict": "too early to tell"
+    },
+    "llm_vs_SPY": {
+      "return_gap": 0.0024483197000184642,
+      "t_stat": null,
+      "verdict": "too early to tell"
+    },
+    "llm_vs_RSP": {
+      "return_gap": 0.0016536939656113248,
+      "t_stat": null,
+      "verdict": "too early to tell"
+    },
+    "baseline_vs_SPY": {
+      "return_gap": 0.008888219700018407,
+      "t_stat": null,
+      "verdict": "too early to tell"
+    }
+  },
+  "alpha": {
+    "market": {
+      "llm": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      },
+      "baseline": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      },
+      "gap": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      }
+    },
+    "four_factor": {
+      "llm": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      },
+      "baseline": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      },
+      "gap": {
+        "days": 0,
+        "through": null,
+        "verdict": "too early to tell"
+      }
+    }
+  }
+}
