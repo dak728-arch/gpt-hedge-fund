@@ -54,6 +54,9 @@ details>summary{cursor:pointer} details.table{margin-top:14px;font-size:14px} de
 ol{padding-left:22px;max-width:68ch} li{margin-bottom:8px} .moves li{margin-bottom:4px}
 footer{padding-top:44px;padding-bottom:52px;color:var(--ink2);font-size:14px}
 @media (max-width:800px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:600px){#alpha thead{display:none}#alpha tr{display:block;padding:10px 0;border-bottom:1px solid var(--grid)}
+ #alpha td{display:flex;justify-content:space-between;gap:16px;border:0;padding:4px 0;text-align:right;white-space:normal}
+ #alpha td.n::before{content:attr(data-label);color:var(--ink2)} #alpha td:not(.n){font-weight:600}}
 @media (max-width:420px){.tile .value{font-size:22px}.card{padding:14px}}
 </style>
 </head>
@@ -70,6 +73,9 @@ footer{padding-top:44px;padding-bottom:52px;color:var(--ink2);font-size:14px}
   <h2>Growth since the start</h2>
   <p class="sub">Compared with putting the same money into the S&amp;P 500 on the same morning.</p>
   <div class="card" id="chart"></div>
+  <h2>Skill, or just risk?</h2>
+  <p class="sub">A riskier portfolio should earn more when the market rises. Alpha is what is left after allowing for that, as a yearly rate.</p>
+  <div class="card" id="alpha"></div>
   <h2>What each portfolio holds</h2>
   <p class="sub" id="holdnote"></p>
   <div class="two" id="holdings"></div>
@@ -125,7 +131,7 @@ function prose(text) {
 function table(heads, rows, label) {
   return el("div", {class: "scroll", tabindex: "0", role: "region", "aria-label": label}, el("table", {},
     el("thead", {}, el("tr", {}, ...heads.map(([h, num]) => el("th", {scope: "col", class: num ? "n" : ""}, h)))),
-    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((c, i) => el("td", {class: heads[i][1] ? "n" : ""}, c)))))));
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((c, i) => el("td", {class: heads[i][1] ? "n" : "", "data-label": heads[i][0]}, c)))))));
 }
 
 const perf = D.performance, latest = D.weeks[0];
@@ -207,6 +213,21 @@ $("rules").textContent = `${R.positions} stocks, at most ${pct(R.max_weight, 0)}
   let width = 0; new ResizeObserver(() => { if (plot.clientWidth !== width) { width = plot.clientWidth; draw(); } }).observe(plot);
   box.append(el("details", {class: "table"}, el("summary", {}, "Show the numbers as a table"),
     table([["Date"], ...ORDER.map(s => [D.labels[s], 1])], dates.map((d, i) => [day(d), ...ORDER.map(s => signed(S[s][i]))]).reverse(), "Return since the start, by day")));
+})();
+
+// ---- alpha ----
+(function () {
+  const A = perf && perf.alpha, box = $("alpha");
+  const names = {llm: D.labels.llm, baseline: D.labels.baseline, gap: "Gemini minus formula"};
+  const cell = a => !a ? `Day 0 of ${D.enough_days}` : a.alpha === undefined ? (a.verdict.startsWith("too early") ? `Day ${a.days} of ${D.enough_days}` : "Unavailable today")
+    : el("span", {}, el("b", {}, signed(a.alpha, 1)), el("span", {class: "sub"}, `likely ${signed(a.low, 1)} to ${signed(a.high, 1)}`), el("span", {class: "sub"}, a.verdict));
+  const rows = Object.keys(names).map(n => { const m = A && A.market[n], f = A && A.four_factor[n];
+    return [n === "gap" ? names[n] : el("span", {style: "display:inline-flex;gap:8px;align-items:center"}, key(n), names[n]), m && m.betas ? m.betas.market.toFixed(2).replace("-", "\u2212") : "\u2013", cell(m), cell(f)]; });
+  box.append(table([["Portfolio"], ["Market risk (beta)", 1], ["Market alpha", 1], ["4-factor alpha", 1]], rows, "Alpha estimates"));
+  const through = A && A.four_factor.llm.through;
+  box.append(el("p", {class: "sub small", style: "margin:14px 0 0"}, "Market alpha allows for how strongly a portfolio moves with the S&P 500 (a beta of 1 moves in step). "
+    + "4-factor alpha also allows for company size, value and momentum. Its data is published about two months late" + (through ? `, and currently runs to ${day(through)}.` : ".")
+    + ` Both need ${D.enough_days} days of data before a number is shown.`));
 })();
 
 // ---- holdings ----

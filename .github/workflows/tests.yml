@@ -19,6 +19,9 @@ jobs:
       - name: Live market data
         if: github.event_name == 'workflow_dispatch'
         run: python -m hedgefund screen
+      - name: Factor data for alpha
+        if: github.event_name == 'workflow_dispatch' && !cancelled()
+        run: python -c "from hedgefund import alpha; print(alpha.fetch_factors().tail(2)); print(alpha.fetch_cash_rate().tail(2))"
       - name: Gemini key
         if: github.event_name == 'workflow_dispatch' && !cancelled()
         run: python -m hedgefund check

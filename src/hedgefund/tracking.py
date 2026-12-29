@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import alpha
 from .account import Account
 
 BENCHMARKS = ["SPY", "RSP"]
@@ -84,7 +85,7 @@ def update(root: Path, accounts: dict[str, Account], prices: dict[str, pd.DataFr
     history = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else {}
     benchmarks = extend_benchmarks(history, prices, min(dates), cash, cost_bps)
     table = daily_table(accounts, benchmarks)
-    summary = summarise(table, accounts)
+    summary = summarise(table, accounts) | {"alpha": alpha.measure(table, ENOUGH_DAYS)}
     saved.write_text(json.dumps(benchmarks, indent=1), encoding="utf-8")
     folder = root / "performance"
     folder.mkdir(exist_ok=True)
@@ -104,4 +105,10 @@ def describe(summary: dict | None) -> str:
     for key, c in summary["comparisons"].items():
         a, b = key.split("_vs_")
         lines.append(f"{LABELS[a]} vs {LABELS[b]}: {c['return_gap'] * 100:+.2f} points ({c['verdict']})")
+    names = {"llm": LABELS["llm"], "baseline": LABELS["baseline"], "gap": "Gemini minus formula"}
+    for key, label in (("market", "Market alpha"), ("four_factor", "4-factor alpha")):
+        lines.append("")
+        for n, a in summary["alpha"][key].items():
+            value = f"{a['alpha']:+.1%} a year (likely range {a['low']:+.1%} to {a['high']:+.1%})" if "alpha" in a else f"{a['days']} of {ENOUGH_DAYS} days"
+            lines.append(f"{label}, {names[n]}: {value}, {a['verdict']}")
     return "\n".join(lines)

@@ -76,6 +76,7 @@ results, and avoid `hedgefund run` or `hedgefund track` on your own copy.
 | `src/hedgefund/pipeline.py` | One weekly run, in order |
 | `runs/<date>/` | Everything behind each decision |
 | `src/hedgefund/site.py`, `web/index.html` | The website |
+| `src/hedgefund/alpha.py` | Return adjusted for risk |
 | `src/hedgefund/tracking.py` | Compares both portfolios with the market |
 | `performance/` | Daily values and results |
 | `state/` | The two accounts and the benchmarks |
@@ -85,6 +86,15 @@ results, and avoid `hedgefund run` or `hedgefund track` on your own copy.
 Both portfolios are compared with SPY (the S&P 500) and RSP (the same stocks, equally weighted). Each fund is bought at the
 same opening bell as our first trades, with the same cost, and its dividends are reinvested. Our own dividends wait in cash
 until the next rebalance, which slightly favours the funds.
+
+Raw return is the headline. Two alphas are shown beneath it, for each portfolio and for the gap between them:
+
+- **Market alpha:** regression on SPY's return above cash (3-month Treasury bills).
+- **4-factor alpha:** Fama-French market, size and value, plus momentum, from Ken French's data library. It is published about
+  two months late, so this number trails the other.
+
+Both use daily returns, exclude the first day, use Newey-West errors (5 lags), and multiply the daily alpha by 252.
+This method was fixed on 2026-12-29, before any performance had been recorded.
 
 No verdict is given before 60 trading days. After that, a gap is called more than luck only if its t-statistic is 2 or more.
 Checking often makes a lucky pass more likely, so treat even that as a hint, not proof.
