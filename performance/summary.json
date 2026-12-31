@@ -1,59 +1,59 @@
 {
-  "through": "2026-12-29",
+  "through": "2026-12-30",
   "since": "2026-12-29",
-  "trading_days": 1,
+  "trading_days": 2,
   "portfolios": {
     "llm": {
       "label": "Gemini's picks",
-      "value": 100005.17,
-      "total_return": 5.169999999998787e-05,
-      "max_drawdown": 0.0,
+      "value": 99494.26,
+      "total_return": -0.005057400000000101,
+      "max_drawdown": -0.005108835873185447,
       "volatility": null,
       "trades": 10,
       "costs_paid": 49.98
     },
     "baseline": {
       "label": "Formula's picks",
-      "value": 100649.16,
-      "total_return": 0.006491599999999931,
-      "max_drawdown": 0.0,
+      "value": 99805.86,
+      "total_return": -0.001941399999999982,
+      "max_drawdown": -0.008378609419095073,
       "volatility": null,
       "trades": 10,
       "costs_paid": 49.98
     },
     "SPY": {
       "label": "S&P 500 (SPY)",
-      "value": 99760.34,
-      "total_return": -0.0023966197000184764,
-      "max_drawdown": -0.0023966197000184764,
+      "value": 98857.94,
+      "total_return": -0.011420581608449387,
+      "max_drawdown": -0.011420581608449387,
       "volatility": null
     },
     "RSP": {
       "label": "S&P 500 equal-weight (RSP)",
-      "value": 99839.8,
-      "total_return": -0.0016019939656113369,
-      "max_drawdown": -0.0016019939656113369,
+      "value": 98921.23,
+      "total_return": -0.010787733073241101,
+      "max_drawdown": -0.010787733073241101,
       "volatility": null
     }
   },
   "comparisons": {
     "llm_vs_baseline": {
-      "return_gap": -0.006439899999999943,
+      "return_gap": -0.0031160000000001187,
       "t_stat": null,
       "verdict": "too early to tell"
     },
     "llm_vs_SPY": {
-      "return_gap": 0.0024483197000184642,
+      "return_gap": 0.0063631816084492865,
       "t_stat": null,
       "verdict": "too early to tell"
     },
     "llm_vs_RSP": {
-      "return_gap": 0.0016536939656113248,
+      "return_gap": 0.005730333073241001,
       "t_stat": null,
       "verdict": "too early to tell"
     },
     "baseline_vs_SPY": {
-      "return_gap": 0.008888219700018407,
+      "return_gap": 0.009479181608449405,
       "t_stat": null,
       "verdict": "too early to tell"
     }
@@ -61,34 +61,34 @@
   "alpha": {
     "market": {
       "llm": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       },
       "baseline": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       },
       "gap": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       }
     },
     "four_factor": {
       "llm": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       },
       "baseline": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       },
       "gap": {
-        "days": 0,
+        "days": 1,
         "through": null,
         "verdict": "too early to tell"
       }
