@@ -9,7 +9,7 @@ from .account import Account
 from .config import Config
 from .tracking import ENOUGH_DAYS, LABELS
 
-REPOSITORY = "https://github.com/dak728-arch/gpt-hedge-fund"
+REPOSITORY = "https://github.com/dak728-arch/gemini-vs-formula"
 TEMPLATE = Path(__file__).parent / "web" / "index.html"
 
 

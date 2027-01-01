@@ -1,6 +1,6 @@
-# GPT Hedge Fund
+# Gemini vs. Formula
 
-**Live results: https://dak728-arch.github.io/gpt-hedge-fund/**
+**Live results: https://dak728-arch.github.io/gemini-vs-formula/**
 
 A weekly S&P 500 **paper** portfolio (simulated money) that asks one question:
 **do an LLM's stock opinions add anything over a simple formula?**
@@ -21,7 +21,7 @@ The LLM never chooses weights or places trades. It writes opinions; code makes t
 
 ## Setup (Windows)
 
-Keep the project in a short path such as `C:\Users\you\gpt-hedge-fund`. Very long paths stop some packages from loading.
+Keep the project in a short path such as `C:\Users\you\gemini-vs-formula`. Very long paths stop some packages from loading.
 
 ```powershell
 python -m venv .venv
